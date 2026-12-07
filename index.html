@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background: #0f1115;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* CALCULATOR STYLES */
+  #calc-wrapper {
+    width: 340px;
+    background: #181b22;
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
+    border: 1px solid #262b36;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .calc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #64748b;
+    letter-spacing: 0.5px;
+  }
+
+  #calc-display {
+    width: 100%;
+    height: 92px;
+    background: #101318;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    border: 1px solid #1e232d;
+    overflow: hidden;
+  }
+
+  #calc-history {
+    font-size: 14px;
+    color: #64748b;
+    min-height: 18px;
+    margin-bottom: 4px;
+  }
+
+  #calc-value {
+    font-size: 40px;
+    font-weight: 300;
+    color: #ffffff;
+    letter-spacing: -1px;
+    white-space: nowrap;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .calc-btn {
+    height: 62px;
+    border-radius: 18px;
+    border: none;
+    font-size: 22px;
+    font-weight: 500;
+    cursor: pointer;
+    background: #232834;
+    color: #f1f5f9;
+    transition: transform 0.08s ease, background 0.15s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  .calc-btn:hover {
+    background: #2d3342;
+  }
+
+  .calc-btn:active {
+    transform: scale(0.94);
+  }
+
+  .calc-btn.fn {
+    background: #2f3646;
+    color: #94a3b8;
+    font-size: 18px;
+  }
+
+  .calc-btn.op {
+    background: #f59e0b;
+    color: #ffffff;
+    font-size: 24px;
+  }
+
+  .calc-btn.op:hover {
+    background: #fbbf24;
+  }
+
+  .calc-btn.eq {
+    background: #10b981;
+    color: #ffffff;
+  }
+
+  .calc-btn.eq:hover {
+    background: #34d399;
+  }
+
+  .calc-btn.zero {
+    grid-column: span 2;
+    text-align: left;
+    padding-left: 26px;
+  }
+
+  /* VAULT / ARCADE SUITE STYLES */
+  #arcade-vault {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, #131c31 0%, #090d16 100%);
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .vault-header {
+    height: 60px;
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    backdrop-filter: blur(10px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .badge {
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    -webkit-text-fill-color: #38bdf8;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-ui {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-ui:hover {
+    background: #334155;
+    border-color: #475569;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    border: none;
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.12);
+  }
+
+  .btn-panic {
+    background: #dc2626;
+    border: none;
+    color: #fff;
+  }
+
+  .btn-panic:hover {
+    background: #ef4444;
+  }
+
+  .vault-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: rgba(15, 23, 42, 0.75);
+    border-right: 1px solid #1e293b;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  .panel {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .sport-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .sport-tab {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .sport-tab.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #fff;
+  }
+
+  .seed-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .seed-input {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .select-input {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .game-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .game-item {
+    background: #1e293b;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.12s;
+  }
+
+  .game-item:hover {
+    background: #273549;
+  }
+
+  .game-item.active {
+    background: rgba(37, 99, 235, 0.25);
+    border-color: #3b82f6;
+  }
+
+  .game-item-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .game-item-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .sport-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+
+  .pill-bball { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
+  .pill-base { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+  .pill-foot { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+
+  /* STAGE */
+  .stage-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    position: relative;
+  }
+
+  .scoreboard-bar {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 10px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .score-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .team-score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .score-num {
+    background: #020617;
+    border: 1px solid #334155;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 20px;
+    color: #38bdf8;
+    min-width: 48px;
+    text-align: center;
+  }
+
+  .score-num.ai {
+    color: #f43f5e;
+  }
+
+  .game-meta {
+    text-align: center;
+  }
+
+  .game-meta-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  .game-meta-rules {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  canvas#gameCanvas {
+    width: 100%;
+    max-width: 860px;
+    height: 490px;
+    background: #090d16;
+    border-radius: 18px;
+    border: 2px solid #1e293b;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    cursor: crosshair;
+  }
+
+  .controls-hint {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #94a3b8;
+    display: flex;
+    gap: 18px;
+  }
+
+  @media (max-width: 860px) {
+    .vault-main {
+      grid-template-columns: 1fr;
+      overflow-y: auto;
+    }
+    .sidebar {
+      max-height: 240px;
+    }
+    canvas#gameCanvas {
+      height: 360px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- STANDARD CALCULATOR -->
+  <div id="calc-wrapper">
+    <div class="calc-top">
+      <span>STANDARD</span>
+      <span>DEG</span>
+    </div>
+    <div id="calc-display">
+      <div id="calc-history"></div>
+      <div id="calc-value">0</div>
+    </div>
+    <div class="calc-grid">
+      <button class="calc-btn fn" onclick="calcClear()">AC</button>
+      <button class="calc-btn fn" onclick="calcSign()">±</button>
+      <button class="calc-btn fn" onclick="calcPercent()">%</button>
+      <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+
+      <button class="calc-btn" onclick="calcNum('7')">7</button>
+      <button class="calc-btn" onclick="calcNum('8')">8</button>
+      <button class="calc-btn" onclick="calcNum('9')">9</button>
+      <button class="calc-btn op" onclick="calcOp('*')">×</button>
+
+      <button class="calc-btn" onclick="calcNum('4')">4</button>
+      <button class="calc-btn" onclick="calcNum('5')">5</button>
+      <button class="calc-btn" onclick="calcNum('6')">6</button>
+      <button class="calc-btn op" onclick="calcOp('-')">−</button>
+
+      <button class="calc-btn" onclick="calcNum('1')">1</button>
+      <button class="calc-btn" onclick="calcNum('2')">2</button>
+      <button class="calc-btn" onclick="calcNum('3')">3</button>
+      <button class="calc-btn op" onclick="calcOp('+')">+</button>
+
+      <button class="calc-btn zero" onclick="calcNum('0')">0</button>
+      <button class="calc-btn" onclick="calcDot()">.</button>
+      <button class="calc-btn eq" onclick="calcEqual()">=</button>
+    </div>
+  </div>
+
+  <!-- HIDDEN 1,200+ SPORTS ARCADE SUITE -->
+  <div id="arcade-vault">
+    <header class="vault-header">
+      <div class="brand">
+        <span>PRO SPORTS ARCADE VAULT</span>
+        <span class="badge">1,200 PROCEDURAL GAMES</span>
+      </div>
+      <div class="header-controls">
+        <button class="btn-ui btn-primary" onclick="randomGame()">🎲 Random Game</button>
+        <button class="btn-ui" onclick="resetMatch()">↻ Restart Match</button>
+        <button class="btn-ui btn-panic" onclick="lockVault()">🔒 Hide (Calculator)</button>
+      </div>
+    </header>
+
+    <div class="vault-main">
+      <aside class="sidebar">
+        <div class="panel">
+          <div class="panel-title">Sport Filter</div>
+          <div class="sport-tabs">
+            <button class="sport-tab active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
+            <button class="sport-tab" data-filter="BASKETBALL" onclick="setFilter('BASKETBALL', this)">Hoops</button>
+            <button class="sport-tab" data-filter="BASEBALL" onclick="setFilter('BASEBALL', this)">Baseball</button>
+            <button class="sport-tab" data-filter="FOOTBALL" onclick="setFilter('FOOTBALL', this)">Football</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Game # Selector (1 – 1,200) & AI</div>
+          <div class="seed-row" style="margin-bottom:8px;">
+            <input type="number" id="seedInput" class="seed-input" min="1" max="1200" value="1" onchange="loadGameById(parseInt(this.value)||1)">
+            <button class="btn-ui" onclick="loadGameById(parseInt(document.getElementById('seedInput').value)||1)">Load</button>
+          </div>
+          <select id="aiSelect" class="select-input" onchange="updateAIDifficulty()">
+            <option value="0.65">AI Level: Rookie</option>
+            <option value="1.0" selected>AI Level: All-Star</option>
+            <option value="1.35">AI Level: Hall of Fame</option>
+          </select>
+        </div>
+
+        <div class="panel" style="flex:1; display:flex; flex-direction:column;">
+          <div class="panel-title">Generated Games Catalog (1,200)</div>
+          <div class="game-list" id="gameList"></div>
+        </div>
+      </aside>
+
+      <main class="stage-area">
+        <div class="scoreboard-bar">
+          <div class="score-box">
+            <div class="team-score">
+              <span>YOU</span>
+              <span class="score-num" id="playerScore">0</span>
+            </div>
+            <div class="team-score">
+              <span class="score-num ai" id="aiScore">0</span>
+              <span>CPU AI</span>
+            </div>
+          </div>
+
+          <div class="game-meta">
+            <div class="game-meta-title" id="hudTitle">#0001 • Neon Hoops Showdown</div>
+            <div class="game-meta-rules" id="hudRules">Standard Gravity • Moving Rim • 60s Clock</div>
+          </div>
+
+          <div class="team-score">
+            <span style="font-size:12px; color:#94a3b8;">TIME</span>
+            <span class="score-num" id="gameClock" style="color:#fbbf24;">60</span>
+          </div>
+        </div>
+
+        <canvas id="gameCanvas" width="860" height="490"></canvas>
+
+        <div class="controls-hint" id="controlsHint">
+          <span>🖱️ Click & Drag to Aim/Power (or Spacebar / Arrow Keys)</span>
+          <span>⚡ Beat the AI before time expires!</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   PART 1: FUNCTIONAL CALCULATOR + 0000 SECRET UNLOCK
+========================================================= */
+let calcCurrent = "0";
+let calcPrev = null;
+let calcOperator = null;
+let calcResetNext = false;
+let secretBuffer = "";
+
+function updateCalcScreen() {
+  document.getElementById("calc-value").textContent = calcCurrent.slice(0, 12);
+  document.getElementById("calc-history").textContent =
+    calcPrev !== null && calcOperator ? `${calcPrev} ${calcOperator}` : "";
+}
+
+function checkSecretCode(digit) {
+  secretBuffer = (secretBuffer + digit).slice(-4);
+  if (secretBuffer === "0000") {
+    secretBuffer = "";
+    unlockVault();
+  }
+}
+
+function calcNum(d) {
+  checkSecretCode(d);
+  if (calcResetNext) {
+    calcCurrent = d;
+    calcResetNext = false;
+  } else {
+    calcCurrent = calcCurrent === "0" ? d : calcCurrent + d;
+  }
+  updateCalcScreen();
+}
+
+function calcDot() {
+  secretBuffer = "";
+  if (calcResetNext) {
+    calcCurrent = "0.";
+    calcResetNext = false;
+  } else if (!calcCurrent.includes(".")) {
+    calcCurrent += ".";
+  }
+  updateCalcScreen();
+}
+
+function calcClear() {
+  secretBuffer = "";
+  calcCurrent = "0";
+  calcPrev = null;
+  calcOperator = null;
+  calcResetNext = false;
+  updateCalcScreen();
+}
+
+function calcSign() {
+  secretBuffer = "";
+  calcCurrent = String(parseFloat(calcCurrent) * -1);
+  updateCalcScreen();
+}
+
+function calcPercent() {
+  secretBuffer = "";
+  calcCurrent = String(parseFloat(calcCurrent) / 100);
+  updateCalcScreen();
+}
+
+function calcOp(op) {
+  secretBuffer = "";
+  if (calcOperator && !calcResetNext) {
+    calcEqual();
+  }
+  calcPrev = parseFloat(calcCurrent);
+  calcOperator = op;
+  calcResetNext = true;
+  updateCalcScreen();
+}
+
+function calcEqual() {
+  if (calcOperator === null || calcPrev === null) return;
+  const curr = parseFloat(calcCurrent);
+  let res = 0;
+  if (calcOperator === "+") res = calcPrev + curr;
+  if (calcOperator === "-") res = calcPrev - curr;
+  if (calcOperator === "*") res = calcPrev * curr;
+  if (calcOperator === "/") res = curr === 0 ? 0 : calcPrev / curr;
+  calcCurrent = String(Math.round(res * 100000) / 100000);
+  calcPrev = null;
+  calcOperator = null;
+  calcResetNext = true;
+  updateCalcScreen();
+}
+
+function unlockVault() {
+  document.getElementById("calc-wrapper").style.display = "none";
+  document.getElementById("arcade-vault").style.display = "flex";
+  if (!vaultInitialized) {
+    initVault();
+    vaultInitialized = true;
+  }
+  isPaused = false;
+}
+
+function lockVault() {
+  isPaused = true;
+  calcClear();
+  document.getElementById("arcade-vault").style.display = "none";
+  document.getElementById("calc-wrapper").style.display = "block";
+}
+
+/* =========================================================
+   PART 2: PROCEDURAL 1,200 SPORTS ARCADE ENGINE
+========================================================= */
+let vaultInitialized = false;
+let isPaused = true;
+const TOTAL_GAMES = 1200;
+const ALL_GAMES = [];
+let currentFilter = "ALL";
+let activeGame = null;
+let aiSkill = 1.0;
+
+// Deterministic PRNG for 1,200 reproducible unique games
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const ADJECTIVES = [
+  "Neon", "Turbo", "Hyper", "Cyber", "Midnight", "Solar", "Blaze", "Thunder",
+  "Apex", "Retro", "Galaxy", "Nitro", "Titan", "Aero", "Vortex", "Golden",
+  "Prime", "Mirage", "Quantum", "Championship"
+];
+
+const ARENAS = [
+  { name: "Cyber Dome", sky1: "#090d16", sky2: "#1e1b4b", accent: "#38bdf8", turf: "#064e3b" },
+  { name: "Sunset Pier", sky1: "#3b0764", sky2: "#be123c", accent: "#fb923c", turf: "#14532d" },
+  { name: "Midnight Stadium", sky1: "#020617", sky2: "#0f172a", accent: "#22c55e", turf: "#065f46" },
+  { name: "Arctic Arena", sky1: "#082f49", sky2: "#0369a1", accent: "#7dd3fc", turf: "#1e3a8a" },
+  { name: "Gold Coliseum", sky1: "#271705", sky2: "#713f12", accent: "#facc15", turf: "#15803d" },
+  { name: "Tokyo Rooftop", sky1: "#180424", sky2: "#4c1d95", accent: "#f472b6", turf: "#0f766e" }
+];
+
+const SPORT_MODES = {
+  BASKETBALL: [
+    { mode: "3-Point Shootout", desc: "Arc shots into the hoop; bonus racks & streak fire." },
+    { mode: "Moving Rim Hoops", desc: "Dynamic oscillating backboard with wind gusts." },
+    { mode: "Low-Gravity Dunker", desc: "Moon gravity bank-shots & high-arc swishes." },
+    { mode: "24-Second Shot Clock", desc: "Rapid-fire arcade buckets vs aggressive AI." }
+  ],
+  BASEBALL: [
+    { mode: "Home Run Derby", desc: "Time your swing on fastballs, curveballs & sliders." },
+    { mode: "Grand Slam Targets", desc: "Smash pitches through glowing aerial multiplier rings." },
+    { mode: "105 MPH Heat", desc: "High-velocity pitching duel with power-bat timing." },
+    { mode: "Curveball Chaos", desc: "Heavy breaking balls & shifting stadium winds." }
+  ],
+  FOOTBALL: [
+    { mode: "Clutch Field Goal", desc: "Kick through moving uprights against swirling wind." },
+    { mode: "QB Target Blitz", desc: "Thread spiral passes into moving receivers & rings." },
+    { mode: "65-Yard Bomb", desc: "Long-distance wind-adjusted power kicks." },
+    { mode: "Redzone Showdown", desc: "Beat the AI defender coverage in the endzone." }
+  ]
+};
+
+function buildGameCatalog() {
+  const sports = ["BASKETBALL", "BASEBALL", "FOOTBALL"];
+  for (let id = 1; id <= TOTAL_GAMES; id++) {
+    const rng = mulberry32(id * 7919);
+    const sport = sports[(id - 1) % 3];
+    const adj = ADJECTIVES[Math.floor(rng() * ADJECTIVES.length)];
+    const arena = ARENAS[Math.floor(rng() * ARENAS.length)];
+    const modes = SPORT_MODES[sport];
+    const modeObj = modes[Math.floor(rng() * modes.length)];
+
+    const gravity = 0.28 + rng() * 0.26;          // 0.28 to 0.54
+    const wind = (rng() - 0.5) * 0.14;            // -0.07 to +0.07
+    const targetSpeed = 0.8 + rng() * 2.4;        // Target oscillation speed
+    const ballSpeedMult = 0.85 + rng() * 0.45;    // Pitch / shot speed multiplier
+    const duration = [45, 60, 75, 90][Math.floor(rng() * 4)];
+
+    ALL_GAMES.push({
+      id,
+      sport,
+      title: `#${String(id).padStart(4, "0")} ${adj} ${modeObj.mode}`,
+      shortTitle: `${adj} ${modeObj.mode}`,
+      mode: modeObj.mode,
+      desc: modeObj.desc,
+      arena,
+      gravity,
+      wind,
+      targetSpeed,
+      ballSpeedMult,
+      duration
+    });
+  }
+}
+
+function renderGameList() {
+  const listEl = document.getElementById("gameList");
+  listEl.innerHTML = "";
+  const filtered = currentFilter === "ALL"
+    ? ALL_GAMES
+    : ALL_GAMES.filter(g => g.sport === currentFilter);
+
+  // Render first 150 matching entries in scrollable sidebar (all 1,200 accessible via Seed # or Random)
+  const slice = filtered.slice(0, 150);
+  const frag = document.createDocumentFragment();
+  slice.forEach(g => {
+    const div = document.createElement("div");
+    div.className = "game-item" + (activeGame && activeGame.id === g.id ? " active" : "");
+    div.onclick = () => loadGameById(g.id);
+
+    const pillClass = g.sport === "BASKETBALL" ? "pill-bball" : g.sport === "BASEBALL" ? "pill-base" : "pill-foot";
+    const sportLabel = g.sport === "BASKETBALL" ? "HOOPS" : g.sport === "BASEBALL" ? "BASEBALL" : "FOOTBALL";
+
+    div.innerHTML = `
+      <div>
+        <div class="game-item-title">#${String(g.id).padStart(4, "0")} • ${g.shortTitle}</div>
+        <div class="game-item-sub">${g.arena.name} • ${g.duration}s</div>
+      </div>
+      <span class="sport-pill ${pillClass}">${sportLabel}</span>
+    `;
+    frag.appendChild(div);
+  });
+  listEl.appendChild(frag);
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll(".sport-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderGameList();
+}
+
+function randomGame() {
+  const pool = currentFilter === "ALL"
+    ? ALL_GAMES
+    : ALL_GAMES.filter(g => g.sport === currentFilter);
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  loadGameById(pick.id);
+}
+
+function updateAIDifficulty() {
+  aiSkill = parseFloat(document.getElementById("aiSelect").value);
+}
+
+/* =========================================================
+   PART 3: HIGH-GRAPHICS CANVAS SIMULATION & AI ENGINE
+========================================================= */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let playerScore = 0;
+let aiScore = 0;
+let timeLeft = 60;
+let lastTimestamp = 0;
+let timerAccum = 0;
+let particles = [];
+let floatingTexts = [];
+let screenShake = 0;
+
+// Shared interactive state
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let dragCurrent = { x: 0, y: 0 };
+let projectiles = [];
+let targetObj = { x: 680, y: 210, baseY: 210, phase: 0, radius: 36 };
+let aiTimer = 0;
+let aiBanner = "";
+
+// Baseball specific state
+let pitch = null;
+let batterSwingTimer = 0;
+let pitchCooldown = 1.2;
+let aiBatterTimer = 2.6;
+
+function spawnParticles(x, y, color, count = 24) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.5 + Math.random() * 5.5;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      life: 1.0,
+      decay: 0.02 + Math.random() * 0.025,
+      size: 2 + Math.random() * 4,
+      color
+    });
+  }
+}
+
+function addFloatingText(x, y, text, color = "#38bdf8") {
+  floatingTexts.push({ x, y, text, color, life: 1.0 });
+}
+
+function loadGameById(id) {
+  const clamped = Math.max(1, Math.min(TOTAL_GAMES, id));
+  activeGame = ALL_GAMES[clamped - 1];
+  document.getElementById("seedInput").value = activeGame.id;
+  document.getElementById("hudTitle").textContent = activeGame.title;
+
+  const windDir = activeGame.wind > 0.01 ? "→" : activeGame.wind < -0.01 ? "←" : "•";
+  const windVal = Math.abs(Math.round(activeGame.wind * 150));
+  document.getElementById("hudRules").textContent =
+    `${activeGame.arena.name} • Wind ${windVal}mph ${windDir} • ${activeGame.mode}`;
+
+  const hintEl = document.getElementById("controlsHint");
+  if (activeGame.sport === "BASKETBALL") {
+    hintEl.innerHTML = `<span>🏀 Drag & Release anywhere (or press SPACE) to shoot</span><span>🔥 Swishes grant +3 PTS!</span>`;
+  } else if (activeGame.sport === "BASEBALL") {
+    hintEl.innerHTML = `<span>⚾ Click or press SPACE when the pitch enters the strike zone!</span><span>💥 Sweet-spot hits = Home Run (+4 PTS)</span>`;
+  } else {
+    hintEl.innerHTML = `<span>🏈 Drag & Release (or press SPACE) to launch spiral/kick</span><span>🎯 Hit the target/uprights before AI scores!</span>`;
+  }
+
+  resetMatch();
+  renderGameList();
+}
+
+function resetMatch() {
+  if (!activeGame) return;
+  playerScore = 0;
+  aiScore = 0;
+  timeLeft = activeGame.duration;
+  timerAccum = 0;
+  projectiles = [];
+  particles = [];
+  floatingTexts = [];
+  pitch = null;
+  pitchCooldown = 0.8;
+  aiTimer = 1.8;
+  targetObj = { x: 690, y: 210, baseY: 210, phase: 0, radius: 38 };
+  updateScoreboard();
+}
+
+function updateScoreboard() {
+  document.getElementById("playerScore").textContent = playerScore;
+  document.getElementById("aiScore").textContent = aiScore;
+  document.getElementById("gameClock").textContent = Math.max(0, Math.ceil(timeLeft));
+}
+
+// Input Handlers
+canvas.addEventListener("mousedown", (e) => {
+  if (isPaused || timeLeft <= 0) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+
+  if (activeGame.sport === "BASEBALL") {
+    swingBat();
+    return;
+  }
+
+  isDragging = true;
+  dragStart = { x: mx, y: my };
+  dragCurrent = { x: mx, y: my };
+});
+
+canvas.addEventListener("mousemove", (e) => {
+  if (!isDragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  dragCurrent = {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+});
+
+window.addEventListener("mouseup", () => {
+  if (!isDragging) return;
+  isDragging = false;
+  if (timeLeft <= 0) return;
+
+  let dx = dragStart.x - dragCurrent.x;
+  let dy = dragStart.y - dragCurrent.y;
+  if (Math.hypot(dx, dy) < 12) {
+    // Quick click auto-arc shot
+    dx = 145;
+    dy = -175;
+  }
+  launchPlayerShot(dx * 0.085, dy * 0.085);
+});
+
+window.addEventListener("keydown", (e) => {
+  if (isPaused || timeLeft <= 0) return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (activeGame.sport === "BASEBALL") {
+      swingBat();
+    } else {
+      const idealVx = 11.5 + (Math.random() - 0.5) * 1.4;
+      const idealVy = -14.8 + (Math.random() - 0.5) * 1.4;
+      launchPlayerShot(idealVx, idealVy);
+    }
+  }
+});
+
+function launchPlayerShot(vx, vy) {
+  const clampedVx = Math.max(4, Math.min(22, vx));
+  const clampedVy = Math.max(-24, Math.min(-5, vy));
+  projectiles.push({
+    owner: "PLAYER",
+    sport: activeGame.sport,
+    x: 150,
+    y: 360,
+    vx: clampedVx,
+    vy: clampedVy,
+    rot: 0,
+    trail: [],
+    scored: false
+  });
+}
+
+function launchAIShot() {
+  // AI calculates physics arc toward targetObj with variance based on aiSkill
+  const startX = 190;
+  const startY = 370;
+  const flightFrames = 56;
+  const errorSpread = (1.5 - aiSkill) * 2.2;
+  const targetY = targetObj.y + (Math.random() - 0.5) * 45 * errorSpread;
+
+  const vx = (targetObj.x - startX) / flightFrames - 0.5 * activeGame.wind * flightFrames;
+  const vy = (targetY - startY - 0.5 * activeGame.gravity * flightFrames * flightFrames) / flightFrames;
+
+  projectiles.push({
+    owner: "AI",
+    sport: activeGame.sport,
+    x: startX,
+    y: startY,
+    vx: vx + (Math.random() - 0.5) * errorSpread,
+    vy: vy + (Math.random() - 0.5) * errorSpread,
+    rot: 0,
+    trail: [],
+    scored: false
+  });
+}
+
+function swingBat() {
+  if (batterSwingTimer > 0) return;
+  batterSwingTimer = 0.28;
+  if (!pitch || pitch.hit) return;
+
+  // Strike zone around x = 185
+  const dist = Math.abs(pitch.x - 185);
+  if (dist < 46) {
+    pitch.hit = true;
+    screenShake = 10;
+    const power = Math.max(0.4, 1 - dist / 46);
+    pitch.vx = 13 + power * 10;
+    pitch.vy = -9 - power * 8;
+
+    if (dist < 16) {
+      playerScore += 4;
+      addFloatingText(220, 280, "HOME RUN! +4", "#facc15");
+      spawnParticles(185, pitch.y, "#facc15", 35);
+    } else if (dist < 30) {
+      playerScore += 2;
+      addFloatingText(220, 290, "DOUBLE! +2", "#38bdf8");
+      spawnParticles(185, pitch.y, "#38bdf8", 22);
+    } else {
+      playerScore += 1;
+      addFloatingText(220, 300, "BASE HIT! +1", "#34d399");
+      spawnParticles(185, pitch.y, "#34d399", 14);
+    }
+    updateScoreboard();
+  } else {
+    addFloatingText(185, 310, "SWING & MISS!", "#f43f5e");
+  }
+}
+
+/* =========================================================
+   PART 4: RENDERING & PHYSICS LOOP
+========================================================= */
+function drawStadiumBackground() {
+  const arena = activeGame.arena;
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, arena.sky1);
+  grad.addColorStop(0.75, arena.sky2);
+  grad.addColorStop(1, "#090d16");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Stadium spotlight beams
+  ctx.save();
+  ctx.globalAlpha = 0.09;
+  ctx.fillStyle = arena.accent;
+  ctx.beginPath();
+  ctx.moveTo(120, 0);
+  ctx.lineTo(360, 420);
+  ctx.lineTo(40, 420);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(740, 0);
+  ctx.lineTo(840, 420);
+  ctx.lineTo(520, 420);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Crowd silhouette wave
+  ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+  for (let x = 0; x < canvas.width; x += 18) {
+    const h = 38 + Math.sin(x * 0.05 + performance.now() * 0.003) * 5;
+    ctx.beginPath();
+    ctx.arc(x + 9, 415 - h, 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Playing surface / Court / Turf
+  const floorGrad = ctx.createLinearGradient(0, 405, 0, canvas.height);
+  if (activeGame.sport === "BASKETBALL") {
+    floorGrad.addColorStop(0, "#9a5b25");
+    floorGrad.addColorStop(1, "#5c3310");
+  } else {
+    floorGrad.addColorStop(0, arena.turf);
+    floorGrad.addColorStop(1, "#042f2e");
+  }
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, 405, canvas.width, 85);
+
+  // Glowing neon sideline
+  ctx.strokeStyle = arena.accent;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 405);
+  ctx.lineTo(canvas.width, 405);
+  ctx.stroke();
+}
+
+function drawSportProps() {
+  const sport = activeGame.sport;
+
+  // Player & AI Silhouettes
+  drawAthlete(145, 375, "#38bdf8", "YOU", batterSwingTimer > 0);
+  if (sport !== "BASEBALL") {
+    drawAthlete(195, 380, "#f43f5e", "AI", false);
+  }
+
+  if (sport === "BASKETBALL") {
+    // Backboard & Rim at targetObj
+    const hx = targetObj.x;
+    const hy = targetObj.y;
+
+    // Support pole
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(hx + 34, hy - 50);
+    ctx.lineTo(hx + 55, 405);
+    ctx.stroke();
+
+    // Glass Backboard
+    ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 3;
+    ctx.fillRect(hx + 26, hy - 65, 10, 85);
+    ctx.strokeRect(hx + 26, hy - 65, 10, 85);
+
+    // Net
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(hx - 28, hy);
+    ctx.lineTo(hx - 18, hy + 38);
+    ctx.lineTo(hx + 18, hy + 38);
+    ctx.lineTo(hx + 26, hy);
+    ctx.stroke();
+
+    // Orange Rim
+    ctx.strokeStyle = "#f97316";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(hx - 30, hy);
+    ctx.lineTo(hx + 26, hy);
+    ctx.stroke();
+  } else if (sport === "FOOTBALL") {
+    // Glowing Upright / Endzone Target Ring
+    const tx = targetObj.x;
+    const ty = targetObj.y;
+
+    // Gold Goalpost
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(tx, 405);
+    ctx.lineTo(tx, ty + 40);
+    ctx.moveTo(tx - 24, ty + 40);
+    ctx.lineTo(tx + 24, ty + 40);
+    ctx.moveTo(tx - 24, ty + 40);
+    ctx.lineTo(tx - 24, ty - 55);
+    ctx.moveTo(tx + 24, ty + 40);
+    ctx.lineTo(tx + 24, ty - 55);
+    ctx.stroke();
+
+    // Target bullseye ring
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(tx, ty, targetObj.radius, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (sport === "BASEBALL") {
+    // Pitcher Mound
+    drawAthlete(710, 375, "#f43f5e", "CPU PITCHER", false);
+
+    // Strike zone indicator box
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(160, 315, 50, 65);
+    ctx.setLineDash([]);
+
+    // Aerial Bonus Ring
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(targetObj.x - 100, targetObj.y - 30, 42, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+function drawAthlete(x, y, color, label, swinging) {
+  ctx.save();
+  ctx.fillStyle = color;
+  // Body
+  ctx.beginPath();
+  ctx.roundRect(x - 10, y - 22, 20, 32, 6);
+  ctx.fill();
+  // Head
+  ctx.beginPath();
+  ctx.arc(x, y - 32, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Bat if baseball
+  if (activeGame.sport === "BASEBALL" && label === "YOU") {
+    ctx.save();
+    ctx.translate(x + 8, y - 14);
+    ctx.rotate(swinging ? -1.4 : 0.5);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(0, -3, 34, 6);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(label, x, y + 24);
+  ctx.restore();
+}
+
+function drawAimGuide() {
+  if (!isDragging || activeGame.sport === "BASEBALL") return;
+  const dx = Math.max(4, Math.min(22, (dragStart.x - dragCurrent.x) * 0.085));
+  const dy = Math.max(-24, Math.min(-5, (dragStart.y - dragCurrent.y) * 0.085));
+
+  ctx.save();
+  ctx.fillStyle = "#38bdf8";
+  let px = 150;
+  let py = 360;
+  let pvx = dx;
+  let pvy = dy;
+
+  for (let i = 0; i < 18; i++) {
+    pvx += activeGame.wind;
+    pvy += activeGame.gravity;
+    px += pvx;
+    py += pvy;
+    ctx.globalAlpha = 1 - i / 20;
+    ctx.beginPath();
+    ctx.arc(px, py, 4 - i * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBall(p) {
+  // Trail
+  p.trail.forEach((pt, idx) => {
+    ctx.save();
+    ctx.globalAlpha = (idx / p.trail.length) * 0.45;
+    ctx.fillStyle = p.owner === "PLAYER" ? "#38bdf8" : "#f43f5e";
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+
+  if (p.sport === "BASKETBALL") {
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  } else if (p.sport === "FOOTBALL") {
+    ctx.fillStyle = "#92400e";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(5, 0);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function updateAndDraw(timestamp) {
+  if (!lastTimestamp) lastTimestamp = timestamp;
+  const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+  lastTimestamp = timestamp;
+
+  if (!isPaused && activeGame) {
+    // Clock countdown
+    if (timeLeft > 0) {
+      timeLeft -= dt;
+      timerAccum += dt;
+      if (timerAccum >= 0.25) {
+        timerAccum = 0;
+        updateScoreboard();
+      }
+    }
+
+    // Oscillate target / hoop / goalpost
+    targetObj.phase += dt * activeGame.targetSpeed;
+    targetObj.y = targetObj.baseY + Math.sin(targetObj.phase) * 72;
+
+    if (batterSwingTimer > 0) batterSwingTimer -= dt;
+
+    // Sport-specific AI & Pitching
+    if (timeLeft > 0) {
+      if (activeGame.sport === "BASEBALL") {
+        if (!pitch) {
+          pitchCooldown -= dt;
+          if (pitchCooldown <= 0) {
+            const speed = (8.5 + Math.random() * 4.5) * activeGame.ballSpeedMult;
+            const curve = (Math.random() - 0.5) * 0.14;
+            pitch = {
+              x: 700,
+              y: 345,
+              vx: -speed,
+              vy: -1.8,
+              curve,
+              hit: false,
+              owner: "PLAYER",
+              sport: "BASEBALL",
+              rot: 0,
+              trail: []
+            };
+          }
+        }
+        aiBatterTimer -= dt * aiSkill;
+        if (aiBatterTimer <= 0) {
+          aiBatterTimer = 3.2 + Math.random() * 2.2;
+          if (Math.random() < 0.45 * aiSkill) {
+            const pts = Math.random() < 0.25 ? 4 : 1;
+            aiScore += pts;
+            addFloatingText(710, 310, `CPU AI +${pts}`, "#f43f5e");
+            updateScoreboard();
+          }
+        }
+      } else {
+        // Basketball & Football AI shooter
+        aiTimer -= dt * aiSkill;
+        if (aiTimer <= 0) {
+          aiTimer = 2.4 + Math.random() * 1.4;
+          launchAIShot();
+        }
+      }
+    }
+
+    // Update projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 10) p.trail.shift();
+
+      p.vx += activeGame.wind;
+      p.vy += activeGame.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += 0.15;
+
+      // Check scoring collision
+      if (!p.scored) {
+        const dist = Math.hypot(p.x - targetObj.x, p.y - targetObj.y);
+        const hitRadius = p.sport === "BASKETBALL" ? 26 : 36;
+        if (dist < hitRadius && (p.sport !== "BASKETBALL" || p.vy > 0)) {
+          p.scored = true;
+          const pts = p.sport === "BASKETBALL" ? 3 : 7;
+          if (p.owner === "PLAYER") {
+            playerScore += pts;
+            screenShake = 8;
+            spawnParticles(targetObj.x, targetObj.y, "#38bdf8", 28);
+            addFloatingText(targetObj.x, targetObj.y - 30, `+${pts} SCORE!`, "#38bdf8");
+          } else {
+            aiScore += pts;
+            spawnParticles(targetObj.x, targetObj.y, "#f43f5e", 20);
+            addFloatingText(targetObj.x, targetObj.y - 30, `AI +${pts}`, "#f43f5e");
+          }
+          updateScoreboard();
+        }
+      }
+
+      if (p.y > 430 || p.x > canvas.width + 40 || p.x < -40) {
+        projectiles.splice(i, 1);
+      }
+    }
+
+    // Update baseball pitch
+    if (pitch) {
+      pitch.trail.push({ x: pitch.x, y: pitch.y });
+      if (pitch.trail.length > 10) pitch.trail.shift();
+      if (!pitch.hit) {
+        pitch.vy += pitch.curve * 0.25;
+      } else {
+        pitch.vy += activeGame.gravity * 0.7;
+      }
+      pitch.x += pitch.vx;
+      pitch.y += pitch.vy;
+      pitch.rot += 0.25;
+
+      if (pitch.x < 40 || pitch.x > canvas.width + 40 || pitch.y > 430 || pitch.y < -40) {
+        pitch = null;
+        pitchCooldown = 1.0;
+      }
+    }
+
+    // Update particles & floating texts
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.vy += 0.12;
+      pt.life -= pt.decay;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 0.9;
+      ft.life -= 0.018;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  // Render frame
+  ctx.save();
+  if (screenShake > 0) {
+    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+    screenShake *= 0.85;
+    if (screenShake < 0.4) screenShake = 0;
+  }
+
+  if (activeGame) {
+    drawStadiumBackground();
+    drawSportProps();
+    drawAimGuide();
+    projectiles.forEach(drawBall);
+    if (pitch) drawBall(pitch);
+
+    // Draw particles
+    particles.forEach(pt => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Draw floating texts
+    floatingTexts.forEach(ft => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = "900 18px sans-serif";
+      ctx.fillStyle = ft.color;
+      ctx.textAlign = "center";
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+
+    // End of match banner
+    if (timeLeft <= 0) {
+      ctx.fillStyle = "rgba(9, 13, 22, 0.82)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const resultText = playerScore > aiScore ? "VICTORY!" : playerScore < aiScore ? "CPU AI WINS!" : "OVERTIME TIE!";
+      const resultColor = playerScore > aiScore ? "#38bdf8" : playerScore < aiScore ? "#f43f5e" : "#facc15";
+
+      ctx.fillStyle = resultColor;
+      ctx.font = "900 46px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(resultText, canvas.width / 2, 215);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 20px sans-serif";
+      ctx.fillText(`Final Score: YOU ${playerScore} — ${aiScore} CPU AI`, canvas.width / 2, 260);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 15px sans-serif";
+      ctx.fillText("Click 'Random Game' or 'Restart Match' above to keep playing!", canvas.width / 2, 305);
+    }
+  }
+  ctx.restore();
+
+  requestAnimationFrame(updateAndDraw);
+}
+
+function initVault() {
+  buildGameCatalog();
+  loadGameById(1);
+  requestAnimationFrame(updateAndDraw);
+}
+</script>
+</body>
+</html>
